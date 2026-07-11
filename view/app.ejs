@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --sidebar-bg: #1B1C31;
+    --sidebar-hover: #2B2DFB;
+    --bg-color: #F4F7FE;
+    --text-main: #2B3674;
+    --text-muted: #A3AED0;
+    --card-radius: 20px;
+  }
+  * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+  body { background: var(--bg-color); margin: 0; color: var(--text-main); }
+
+  .sidebar {
+    position: fixed; top:0; left:0; width:280px; height:100vh;
+    background: var(--sidebar-bg); overflow-y:auto; padding:24px 18px;
+    display:flex; flex-direction:column; z-index: 100;
+  }
+  .brand-box { display:flex; align-items:center; gap:12px; margin-bottom:26px; padding:0 8px; }
+  .brand-icon {
+    width:42px; height:42px; border-radius:12px;
+    background: linear-gradient(135deg, #FF9C00, #FFC048);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px;
+  }
+  .brand-text .t1 { color:#fff; font-weight:700; font-size:16px; line-height:1.2; }
+  .brand-text .t2 { color: var(--text-muted); font-size:11px; }
+  .nav-header {
+    color:#5D5F7A; text-transform:uppercase; font-size:11px; font-weight:700;
+    letter-spacing:0.6px; margin:20px 12px 8px 12px;
+  }
+  .nav-link-item {
+    display:flex; align-items:center; gap:12px; color:#B4B6CC; padding:11px 14px;
+    border-radius:12px; font-size:14px; font-weight:500; margin-bottom:3px;
+    text-decoration:none; transition: background .15s ease-in-out, color .15s ease-in-out;
+  }
+  .nav-link-item i { width:18px; text-align:center; font-size:14px; }
+  .nav-link-item:hover { background: rgba(255,255,255,0.07); color:#fff; }
+  .nav-link-item.active { background: var(--sidebar-hover); color:#fff; }
+  .nav-link-item.logout-link { color:#FF6A6A; margin-top:6px; }
+  .nav-link-item.logout-link:hover { background: rgba(255,106,106,0.12); color:#FF6A6A; }
+  .sidebar-footer-card {
+    margin-top:auto; background: linear-gradient(160deg, #6366F1, #2B2DFB);
+    border-radius:16px; padding:18px; color:#fff; text-align:center; margin-bottom:8px;
+  }
+  .sidebar-footer-card i { font-size:24px; margin-bottom:8px; }
+  .sidebar-footer-card p { font-size:12px; opacity:0.85; margin:4px 0 0 0; }
+
+  .main-content { margin-left:280px; padding:24px 32px 60px 32px; min-height:100vh; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:16px; }
+  .page-title { font-size:22px; font-weight:700; color:var(--text-main); margin:0; text-transform:capitalize; }
+  .welcome-text { font-size:13px; color:var(--text-muted); margin:2px 0 0 0; }
+  .topbar-actions { display:flex; align-items:center; gap:14px; }
+  .search-bar { background:#fff; border-radius:12px; padding:9px 16px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(43,54,116,0.05); }
+  .search-bar input { border:none; outline:none; background:transparent; font-size:13px; width:150px; }
+  .search-bar i { color: var(--text-muted); font-size:13px; }
+  .icon-btn {
+    width:40px; height:40px; border-radius:12px; background:#fff; display:flex; align-items:center;
+    justify-content:center; color:var(--text-main); position:relative; box-shadow:0 4px 14px rgba(43,54,116,0.05);
+    text-decoration:none; border:none;
+  }
+  .icon-btn .badge-dot {
+    position:absolute; top:-4px; right:-4px; background:#FF4C61; color:#fff; font-size:10px;
+    border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; font-weight:700;
+  }
+  .profile-btn { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:6px 14px 6px 6px; box-shadow:0 4px 14px rgba(43,54,116,0.05); }
+  .profile-btn img { width:32px; height:32px; border-radius:50%; }
+  .profile-btn .p-name { font-size:13px; font-weight:600; color:var(--text-main); line-height:1.15; }
+  .profile-btn .p-role { font-size:11px; color:var(--text-muted); text-transform:capitalize; }
+
+  .app-card { background:#fff; border-radius:var(--card-radius); border:none; box-shadow:0 4px 20px rgba(43,54,116,0.06); padding:24px; }
+  .card-title-sm { font-size:15.5px; font-weight:700; color:var(--text-main); margin-bottom:18px; }
+
+  .metric-card { border-radius:var(--card-radius); padding:22px; color:#fff; border:none; box-shadow:0 10px 24px rgba(43,54,116,0.12); }
+  .metric-card .icon-badge { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.22); display:flex; align-items:center; justify-content:center; margin-bottom:14px; font-size:18px; }
+  .metric-card .metric-value { font-size:26px; font-weight:700; margin:0; }
+  .metric-card .metric-label { font-size:12.5px; opacity:0.92; margin:2px 0 0 0; }
+  .bg-purple { background: linear-gradient(135deg, #6366F1, #7C7FFB); }
+  .bg-green  { background: linear-gradient(135deg, #00B87C, #1CD69A); }
+  .bg-orange { background: linear-gradient(135deg, #FF9C00, #FFB13D); }
+  .bg-blue   { background: linear-gradient(135deg, #0075FF, #3D9BFF); }
+  .bg-pink   { background: linear-gradient(135deg, #FF4C61, #FF7A8A); }
+
+  .table thead th { color:var(--text-muted); font-size:11px; text-transform:uppercase; border-bottom:1px solid #EDF0F8; font-weight:700; letter-spacing:0.4px; }
+  .table td { vertical-align:middle; font-size:13.5px; border-color:#F2F4FA; }
+  .avatar-sm { width:34px; height:34px; border-radius:50%; }
+
+  .status-pill { padding:4px 12px; border-radius:20px; font-size:11.5px; font-weight:700; display:inline-block; }
+  .status-present, .status-approved { background:#E7F9F1; color:#00B87C; }
+  .status-absent, .status-declined { background:#FFEBEC; color:#FF4C61; }
+  .status-pending { background:#FFF6E0; color:#DB9500; }
+  .role-badge { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; background:#EDE9FF; color:#6366F1; text-transform:capitalize; }
+
+  .btn-primary-app { background:#6366F1; border:none; color:#fff; border-radius:10px; font-weight:600; font-size:13.5px; padding:9px 18px; }
+  .btn-primary-app:hover { background:#4F46E5; color:#fff; }
+  .btn-outline-app { background:#fff; border:1px solid #E9EDF7; color:var(--text-main); border-radius:10px; font-weight:600; font-size:13.5px; padding:9px 18px; }
+  .btn-icon-danger { color:#FF4C61; background:#FFEBEC; border:none; width:32px; height:32px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+  .btn-icon-success { color:#00B87C; background:#E7F9F1; border:none; width:32px; height:32px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; }
+  .btn-icon-decline { color:#FF4C61; background:#FFEBEC; border:none; width:32px; height:32px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; }
+
+  .form-label { font-size:13px; font-weight:600; color:var(--text-main); }
+  .form-control, .form-select { border-radius:10px; border:1px solid #E9EDF7; font-size:13.5px; padding:10px 14px; background:#F8FAFC; }
+  .form-control:focus, .form-select:focus { border-color:#6366F1; box-shadow:0 0 0 3px rgba(99,102,241,0.12); background:#fff; }
+
+  .tab-pill-link { padding:8px 18px; border-radius:10px; font-size:13.5px; font-weight:600; text-decoration:none; color:var(--text-muted); background:#F1F3FA; margin-right:10px; display:inline-block; }
+  .tab-pill-link.active { background:#6366F1; color:#fff; }
+
+  .notif-card { display:flex; gap:14px; padding:16px; border-radius:14px; background:#F8FAFC; margin-bottom:12px; }
+  .notif-card .bell-badge { width:38px; height:38px; border-radius:50%; background:#EDE9FF; color:#6366F1; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .notif-card .n-msg { font-size:13.5px; color:var(--text-main); margin:0; }
+  .notif-card .n-time { font-size:11.5px; color:var(--text-muted); margin-top:4px; }
+
+  .result-card { border-top:4px solid #6366F1; border-radius:16px; text-align:center; padding:22px; }
+  .result-card .subj-name { font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:10px; }
+  .result-card .score-big { font-size:34px; font-weight:700; color:var(--text-main); margin:0; }
+  .result-card .score-sub { font-size:12px; color:var(--text-muted); }
+
+  .attendance-row { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-radius:12px; background:#F8FAFC; margin-bottom:8px; }
+  .radio-pill { display:flex; gap:10px; }
+  .radio-pill label { font-size:13px; font-weight:600; padding:6px 14px; border-radius:8px; background:#fff; border:1px solid #E9EDF7; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<%
+  const pageVal = (typeof page !== 'undefined' && page) ? page : 'dashboard';
+  const pageTitle = pageVal.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const avatarUrl = (u) => 'https://ui-avatars.com/api/?background=6366F1&color=fff&bold=true&name=' + encodeURIComponent(u && u.full_name ? u.full_name : 'User');
+%>
+
+<!-- ===================== SIDEBAR ===================== -->
+<div class="sidebar">
+  <div class="brand-box">
+    <div class="brand-icon">S</div>
+    <div class="brand-text">
+      <div class="t1">SMS</div>
+      <div class="t2">Management System</div>
+    </div>
+  </div>
+
+  <a href="/app?page=dashboard" class="nav-link-item <%= pageVal === 'dashboard' ? 'active' : '' %>">
+    <i class="fa-solid fa-gauge-high"></i> Dashboard
+  </a>
+
+  <% if (user.role === 'admin') { %>
+    <div class="nav-header">Academic</div>
+    <a href="/app?page=courses" class="nav-link-item <%= pageVal === 'courses' ? 'active' : '' %>"><i class="fa-solid fa-book"></i> Courses</a>
+    <a href="/app?page=subjects" class="nav-link-item <%= pageVal === 'subjects' ? 'active' : '' %>"><i class="fa-solid fa-layer-group"></i> Subjects</a>
+
+    <div class="nav-header">Users</div>
+    <a href="/app?page=manage_staff" class="nav-link-item <%= pageVal === 'manage_staff' ? 'active' : '' %>"><i class="fa-solid fa-user-tie"></i> Manage Staff</a>
+    <a href="/app?page=manage_students" class="nav-link-item <%= pageVal === 'manage_students' ? 'active' : '' %>"><i class="fa-solid fa-user-graduate"></i> Manage Students</a>
+
+    <div class="nav-header">Requests</div>
+    <a href="/app?page=notifications" class="nav-link-item <%= pageVal === 'notifications' ? 'active' : '' %>"><i class="fa-solid fa-envelope-open-text"></i> Leave Requests</a>
+
+    <div class="nav-header">Others</div>
+    <a href="/app?page=notify" class="nav-link-item <%= pageVal === 'notify' ? 'active' : '' %>"><i class="fa-solid fa-bullhorn"></i> Send Notification</a>
+  <% } else if (user.role === 'staff') { %>
+    <div class="nav-header">Academic</div>
+    <a href="/app?page=take_attendance" class="nav-link-item <%= (pageVal === 'take_attendance' || pageVal === 'manage_attendance') ? 'active' : '' %>"><i class="fa-solid fa-clipboard-check"></i> Take Attendance</a>
+    <a href="/app?page=manage_exams" class="nav-link-item <%= pageVal === 'manage_exams' ? 'active' : '' %>"><i class="fa-solid fa-pen-to-square"></i> Manage Exams</a>
+    <a href="/app?page=view_attendance" class="nav-link-item <%= pageVal === 'view_attendance' ? 'active' : '' %>"><i class="fa-solid fa-list-check"></i> View Attendance</a>
+
+    <div class="nav-header">Requests</div>
+    <a href="/app?page=apply_leave" class="nav-link-item <%= pageVal === 'apply_leave' ? 'active' : '' %>"><i class="fa-solid fa-calendar-days"></i> Apply Leave</a>
+
+    <div class="nav-header">Others</div>
+    <a href="/app?page=staff_notifs" class="nav-link-item <%= pageVal === 'staff_notifs' ? 'active' : '' %>"><i class="fa-solid fa-bell"></i> Notifications</a>
+  <% } else { %>
+    <div class="nav-header">Academic</div>
+    <a href="/app?page=my_attendance" class="nav-link-item <%= pageVal === 'my_attendance' ? 'active' : '' %>"><i class="fa-solid fa-clipboard-list"></i> My Attendance</a>
+    <a href="/app?page=exam_results" class="nav-link-item <%= pageVal === 'exam_results' ? 'active' : '' %>"><i class="fa-solid fa-chart-simple"></i> Exam Results</a>
+
+    <div class="nav-header">Requests</div>
+    <a href="/app?page=apply_leave" class="nav-link-item <%= pageVal === 'apply_leave' ? 'active' : '' %>"><i class="fa-solid fa-calendar-days"></i> Apply Leave</a>
+
+    <div class="nav-header">Others</div>
+    <a href="/app?page=student_notifs" class="nav-link-item <%= pageVal === 'student_notifs' ? 'active' : '' %>"><i class="fa-solid fa-bell"></i> Notifications</a>
+    <a href="/app?page=feedback" class="nav-link-item <%= pageVal === 'feedback' ? 'active' : '' %>"><i class="fa-solid fa-comment-dots"></i> Feedback</a>
+  <% } %>
+
+  <div class="sidebar-footer-card">
+    <i class="fa-solid fa-trophy"></i>
+    <div style="font-size:13px; font-weight:700;">Keep it up!</div>
+    <p>You're doing great this term.</p>
+  </div>
+
+  <a href="/logout" class="nav-link-item logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+</div>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<div class="main-content">
+
+  <div class="topbar">
+    <div>
+      <h1 class="page-title"><%= pageTitle %></h1>
+      <p class="welcome-text">Welcome back, <%= user.full_name %></p>
+    </div>
+    <div class="topbar-actions">
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search...">
+      </div>
+      <button class="icon-btn" title="Calendar"><i class="fa-regular fa-calendar"></i></button>
+      <button class="icon-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span class="badge-dot">3</span>
+      </button>
+      <div class="profile-btn">
+        <img src="<%= avatarUrl(user) %>" alt="avatar">
+        <div>
+          <div class="p-name"><%= user.full_name %></div>
+          <div class="p-role"><%= user.role %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if (success_msg) { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= success_msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <!-- =========================================================== -->
+  <!-- DASHBOARD -->
+  <!-- =========================================================== -->
+  <% if (pageVal === 'dashboard') {
+       const tc = typeof total_courses !== 'undefined' ? total_courses : 8;
+       const ts = typeof total_subjects !== 'undefined' ? total_subjects : 24;
+       const att = typeof att_count !== 'undefined' ? att_count : 156;
+       const tstu = typeof total_students !== 'undefined' ? total_students : 240;
+       const tstaff = typeof total_staff !== 'undefined' ? total_staff : 18;
+  %>
+    <div class="row g-3 mb-3">
+      <div class="col-lg col-md-4 col-6">
+        <div class="metric-card bg-purple">
+          <div class="icon-badge"><i class="fa-solid fa-book"></i></div>
+          <p class="metric-value"><%= tc %></p>
+          <p class="metric-label">Total Courses</p>
+        </div>
+      </div>
+      <div class="col-lg col-md-4 col-6">
+        <div class="metric-card bg-green">
+          <div class="icon-badge"><i class="fa-solid fa-layer-group"></i></div>
+          <p class="metric-value"><%= ts %></p>
+          <p class="metric-label">Subjects</p>
+        </div>
+      </div>
+      <div class="col-lg col-md-4 col-6">
+        <div class="metric-card bg-orange">
+          <div class="icon-badge"><i class="fa-solid fa-clipboard-check"></i></div>
+          <p class="metric-value"><%= att %>%</p>
+          <p class="metric-label">Attendance</p>
+        </div>
+      </div>
+      <div class="col-lg col-md-4 col-6">
+        <div class="metric-card bg-blue">
+          <div class="icon-badge"><i class="fa-solid fa-user-graduate"></i></div>
+          <p class="metric-value"><%= tstu %></p>
+          <p class="metric-label">Total Students</p>
+        </div>
+      </div>
+      <div class="col-lg col-md-4 col-6">
+        <div class="metric-card bg-pink">
+          <div class="icon-badge"><i class="fa-solid fa-user-tie"></i></div>
+          <p class="metric-value"><%= tstaff %></p>
+          <p class="metric-label">Total Staff</p>
+        </div>
+      </div>
+    </div>
+
+    <% if (user.role === 'student' && typeof total_present !== 'undefined') { %>
+      <div class="alert alert-light border mb-3" style="border-radius:14px; font-size:13.5px;">
+        <i class="fa-solid fa-circle-check text-success"></i>
+        Your attendance so far: <strong><%= total_present %></strong> present out of <strong><%= total_total %></strong> recorded sessions.
+      </div>
+    <% } %>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="app-card">
+          <div class="card-title-sm">Attendance Overview</div>
+          <div style="position:relative; height:300px;">
+            <canvas id="attendanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="app-card">
+          <div class="card-title-sm">Performance Metrics</div>
+          <div style="position:relative; height:300px;">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const days = Array.from({length: 31}, (_, i) => (i + 1) + ' May');
+        const presentData = days.map(() => Math.floor(Math.random() * 10) + 30);
+        const absentData = days.map(() => Math.floor(Math.random() * 8) + 1);
+
+        new Chart(document.getElementById('attendanceChart'), {
+          type: 'line',
+          data: {
+            labels: days,
+            datasets: [
+              { label: 'Present', data: presentData, borderColor: '#00B87C', backgroundColor: 'rgba(0,184,124,0.08)', tension: 0.35, fill: true, pointRadius: 0 },
+              { label: 'Absent', data: absentData, borderColor: '#FF4C61', backgroundColor: 'rgba(255,76,97,0.06)', tension: 0.35, fill: true, pointRadius: 0 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { ticks: { maxTicksLimit: 8 } } } }
+        });
+
+        new Chart(document.getElementById('performanceChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Excellent', 'Good', 'Needs Work'],
+            datasets: [{ data: [45, 35, 20], backgroundColor: ['#00B87C', '#0075FF', '#FF4C61'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+      });
+    </script>
+
+  <!-- =========================================================== -->
+  <!-- COURSES / SUBJECTS -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'courses' || pageVal === 'subjects') { %>
+    <div class="mb-3">
+      <a href="/app?page=courses" class="tab-pill-link <%= pageVal === 'courses' ? 'active' : '' %>">Courses</a>
+      <a href="/app?page=subjects" class="tab-pill-link <%= pageVal === 'subjects' ? 'active' : '' %>">Subjects</a>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="app-card">
+          <div class="card-title-sm">Add <%= pageVal === 'courses' ? 'Course' : 'Subject' %></div>
+          <% if (pageVal === 'courses') { %>
+            <form method="POST" action="/app?page=courses">
+              <input type="hidden" name="action" value="add_course">
+              <div class="mb-3">
+                <label class="form-label">Course Name</label>
+                <input type="text" class="form-control" name="name" required placeholder="e.g. Computer Science">
+              </div>
+              <button type="submit" class="btn btn-primary-app w-100">Add Course</button>
+            </form>
+          <% } else { %>
+            <form method="POST" action="/app?page=subjects">
+              <input type="hidden" name="action" value="add_subject">
+              <div class="mb-3">
+                <label class="form-label">Subject Name</label>
+                <input type="text" class="form-control" name="name" required placeholder="e.g. Data Structures">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Course</label>
+                <select class="form-select" name="course_id" required>
+                  <option value="" disabled selected>Select Course</option>
+                  <% courses.forEach(function(c) { %>
+                    <option value="<%= c._id %>"><%= c.name %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary-app w-100">Add Subject</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="app-card">
+          <div class="card-title-sm"><%= pageVal === 'courses' ? 'All Courses' : 'All Subjects' %></div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <% if (pageVal === 'subjects') { %><th>Course</th><% } %>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (pageVal === 'courses') { %>
+                  <% courses.forEach(function(c) { %>
+                    <tr>
+                      <td><%= c.name %></td>
+                      <td class="text-end">
+                        <a class="btn-icon-danger" href="/app?delete=1&table=courses&id=<%= c._id %>&page=courses" onclick="return confirm('Delete this course?');"><i class="fa-solid fa-trash"></i></a>
+                      </td>
+                    </tr>
+                  <% }); %>
+                  <% if (courses.length === 0) { %><tr><td colspan="2" class="text-center text-muted py-4">No courses yet.</td></tr><% } %>
+                <% } else { %>
+                  <% subjects.forEach(function(s) { %>
+                    <tr>
+                      <td><%= s.name %></td>
+                      <td><%= s.course_id ? s.course_id.name : '—' %></td>
+                      <td class="text-end">
+                        <a class="btn-icon-danger" href="/app?delete=1&table=subjects&id=<%= s._id %>&page=subjects" onclick="return confirm('Delete this subject?');"><i class="fa-solid fa-trash"></i></a>
+                      </td>
+                    </tr>
+                  <% }); %>
+                  <% if (subjects.length === 0) { %><tr><td colspan="3" class="text-center text-muted py-4">No subjects yet.</td></tr><% } %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- MANAGE STAFF / MANAGE STUDENTS -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'manage_staff' || pageVal === 'manage_students') {
+       const isStudentPage = pageVal === 'manage_students';
+       const list = isStudentPage ? students : staffs;
+  %>
+    <div class="app-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card-title-sm mb-0"><%= isStudentPage ? 'All Students' : 'All Staff' %></div>
+        <button class="btn btn-primary-app" data-bs-toggle="modal" data-bs-target="#addUserModal"><i class="fa-solid fa-plus me-1"></i> Add New</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Gender</th>
+              <% if (isStudentPage) { %><th>Course</th><% } %>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% list.forEach(function(u) { %>
+              <tr>
+                <td class="d-flex align-items-center gap-2">
+                  <img class="avatar-sm" src="<%= avatarUrl(u) %>" alt="">
+                  <%= u.full_name %>
+                </td>
+                <td><%= u.email %></td>
+                <td><%= u.gender || '—' %></td>
+                <% if (isStudentPage) { %><td><%= u.course_id ? u.course_id.name : '—' %></td><% } %>
+                <td class="text-end">
+                  <a class="btn-icon-danger" href="/app?delete=1&table=<%= isStudentPage ? 'students' : 'staff' %>&id=<%= u._id %>&page=<%= pageVal %>" onclick="return confirm('Delete this user?');"><i class="fa-solid fa-trash"></i></a>
+                </td>
+              </tr>
+            <% }); %>
+            <% if (list.length === 0) { %><tr><td colspan="<%= isStudentPage ? 5 : 4 %>" class="text-center text-muted py-4">No records found.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius:18px; border:none;">
+          <form method="POST" action="/app?page=<%= pageVal %>">
+            <input type="hidden" name="action" value="<%= isStudentPage ? 'add_student' : 'add_staff' %>">
+            <div class="modal-header">
+              <h5 class="modal-title">Add New <%= isStudentPage ? 'Student' : 'Staff' %></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" name="full_name" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" name="email" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Gender</label>
+                <select class="form-select" name="gender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <% if (isStudentPage) { %>
+                <div class="mb-3">
+                  <label class="form-label">Course</label>
+                  <select class="form-select" name="course_id" required>
+                    <option value="" disabled selected>Select Course</option>
+                    <% courses.forEach(function(c) { %>
+                      <option value="<%= c._id %>"><%= c.name %></option>
+                    <% }); %>
+                  </select>
+                </div>
+              <% } %>
+              <div class="mb-1">
+                <label class="form-label">Address</label>
+                <textarea class="form-control" name="address" rows="3"></textarea>
+              </div>
+              <div class="form-text mt-2">Default password is <strong>123456</strong>.</div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-app" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary-app">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- MANAGE / TAKE ATTENDANCE -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'manage_attendance' || pageVal === 'take_attendance') { %>
+    <div class="app-card mb-3">
+      <div class="card-title-sm">Find Class</div>
+      <form method="GET" action="/app">
+        <input type="hidden" name="page" value="<%= pageVal %>">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control" name="fetch_date" value="<%= typeof fetch_date !== 'undefined' ? fetch_date : '' %>" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Course</label>
+            <select class="form-select" name="fetch_course" required>
+              <option value="" disabled <%= typeof fetch_course === 'undefined' ? 'selected' : '' %>>Select Course</option>
+              <% courses.forEach(function(c) { %>
+                <option value="<%= c._id %>" <%= (typeof fetch_course !== 'undefined' && String(fetch_course) === String(c._id)) ? 'selected' : '' %>><%= c.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Subject</label>
+            <select class="form-select" name="fetch_subject" required>
+              <option value="" disabled <%= typeof fetch_subject === 'undefined' ? 'selected' : '' %>>Select Subject</option>
+              <% subjects.forEach(function(s) { %>
+                <option value="<%= s._id %>" <%= (typeof fetch_subject !== 'undefined' && String(fetch_subject) === String(s._id)) ? 'selected' : '' %>><%= s.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <button type="submit" class="btn btn-primary-app w-100">Fetch</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <% if (fetched_students && fetched_students.length > 0) { %>
+      <div class="app-card">
+        <div class="card-title-sm">Mark Attendance</div>
+        <form method="POST" action="/app?page=<%= pageVal %>">
+          <input type="hidden" name="action" value="save_attendance">
+          <input type="hidden" name="date" value="<%= fetch_date %>">
+          <input type="hidden" name="course_id" value="<%= fetch_course %>">
+          <input type="hidden" name="subject_id" value="<%= fetch_subject %>">
+          <% fetched_students.forEach(function(st) {
+               const current = existing_attendance[st._id.toString()] || 'Present';
+          %>
+            <div class="attendance-row">
+              <div class="d-flex align-items-center gap-2">
+                <img class="avatar-sm" src="<%= avatarUrl(st) %>" alt="">
+                <span><%= st.full_name %></span>
+              </div>
+              <div class="radio-pill">
+                <label>
+                  <input type="radio" name="attendance[<%= st._id %>]" value="Present" <%= current === 'Present' ? 'checked' : '' %> style="margin-right:6px;"> Present
+                </label>
+                <label>
+                  <input type="radio" name="attendance[<%= st._id %>]" value="Absent" <%= current === 'Absent' ? 'checked' : '' %> style="margin-right:6px;"> Absent
+                </label>
+              </div>
+            </div>
+          <% }); %>
+          <button type="submit" class="btn btn-primary-app mt-2">Save Attendance</button>
+        </form>
+      </div>
+    <% } %>
+
+  <!-- =========================================================== -->
+  <!-- MANAGE EXAMS -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'manage_exams') { %>
+    <div class="app-card mb-3">
+      <div class="card-title-sm">Find Class</div>
+      <form method="GET" action="/app">
+        <input type="hidden" name="page" value="manage_exams">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Course</label>
+            <select class="form-select" name="fetch_course" required>
+              <option value="" disabled <%= typeof fetch_course === 'undefined' ? 'selected' : '' %>>Select Course</option>
+              <% courses.forEach(function(c) { %>
+                <option value="<%= c._id %>" <%= (typeof fetch_course !== 'undefined' && String(fetch_course) === String(c._id)) ? 'selected' : '' %>><%= c.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Subject</label>
+            <select class="form-select" name="fetch_subject" required>
+              <option value="" disabled <%= typeof fetch_subject === 'undefined' ? 'selected' : '' %>>Select Subject</option>
+              <% subjects.forEach(function(s) { %>
+                <option value="<%= s._id %>" <%= (typeof fetch_subject !== 'undefined' && String(fetch_subject) === String(s._id)) ? 'selected' : '' %>><%= s.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <button type="submit" class="btn btn-primary-app w-100">Fetch</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <% if (exam_students && exam_students.length > 0) { %>
+      <div class="app-card">
+        <div class="card-title-sm">Enter Scores</div>
+        <form method="POST" action="/app?page=manage_exams">
+          <input type="hidden" name="action" value="save_scores">
+          <input type="hidden" name="subject_id" value="<%= fetch_subject %>">
+          <% exam_students.forEach(function(st) {
+               const current = (existing_scores[st._id.toString()] !== undefined) ? existing_scores[st._id.toString()] : '';
+          %>
+            <div class="attendance-row">
+              <div class="d-flex align-items-center gap-2">
+                <img class="avatar-sm" src="<%= avatarUrl(st) %>" alt="">
+                <span><%= st.full_name %></span>
+              </div>
+              <input type="number" min="0" max="100" class="form-control" style="width:110px;" name="score[<%= st._id %>]" value="<%= current %>" placeholder="0-100">
+            </div>
+          <% }); %>
+          <button type="submit" class="btn btn-primary-app mt-2">Save Scores</button>
+        </form>
+      </div>
+    <% } %>
+
+  <!-- =========================================================== -->
+  <!-- APPLY LEAVE -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'apply_leave') { %>
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="app-card">
+          <div class="card-title-sm">Apply for Leave</div>
+          <form method="POST" action="/app?page=apply_leave">
+            <input type="hidden" name="action" value="apply_leave">
+            <div class="mb-3">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control" name="date" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Reason</label>
+              <textarea class="form-control" name="message" rows="4" required placeholder="Reason for leave..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary-app w-100">Submit Application</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="app-card">
+          <div class="card-title-sm">Leave History</div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Date</th><th>Reason</th><th>Status</th></tr></thead>
+              <tbody>
+                <% my_leaves.forEach(function(l) { %>
+                  <tr>
+                    <td><%= l.date %></td>
+                    <td><%= l.message %></td>
+                    <td>
+                      <span class="status-pill <%= l.status === 'Approved' ? 'status-approved' : (l.status === 'Declined' ? 'status-declined' : 'status-pending') %>"><%= l.status %></span>
+                    </td>
+                  </tr>
+                <% }); %>
+                <% if (my_leaves.length === 0) { %><tr><td colspan="3" class="text-center text-muted py-4">No leave applications yet.</td></tr><% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- NOTIFICATIONS (ADMIN - LEAVE REQUESTS) -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'notifications') {
+       const leavesList = typeof leaves !== 'undefined' ? leaves : [];
+  %>
+    <div class="app-card">
+      <div class="card-title-sm">Leave Requests</div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>User</th><th>Role</th><th>Date</th><th>Message</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            <% leavesList.forEach(function(l) { %>
+              <tr>
+                <td><%= l.user_id ? l.user_id.full_name : 'Unknown' %></td>
+                <td><span class="role-badge"><%= l.role %></span></td>
+                <td><%= l.date %></td>
+                <td><%= l.message %></td>
+                <td><span class="status-pill <%= l.status === 'Approved' ? 'status-approved' : (l.status === 'Declined' ? 'status-declined' : 'status-pending') %>"><%= l.status %></span></td>
+                <td class="text-end">
+                  <% if (l.status === 'Pending') { %>
+                    <form method="POST" action="/app?page=notifications" style="display:inline-block;">
+                      <input type="hidden" name="action" value="update_leave">
+                      <input type="hidden" name="leave_id" value="<%= l._id %>">
+                      <input type="hidden" name="status" value="Approved">
+                      <button type="submit" class="btn-icon-success" title="Approve"><i class="fa-solid fa-check"></i></button>
+                    </form>
+                    <form method="POST" action="/app?page=notifications" style="display:inline-block;">
+                      <input type="hidden" name="action" value="update_leave">
+                      <input type="hidden" name="leave_id" value="<%= l._id %>">
+                      <input type="hidden" name="status" value="Declined">
+                      <button type="submit" class="btn-icon-decline" title="Decline"><i class="fa-solid fa-xmark"></i></button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+            <% if (leavesList.length === 0) { %><tr><td colspan="6" class="text-center text-muted py-4">No leave requests yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- NOTIFY (BROADCAST) -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'notify') { %>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="app-card">
+          <div class="card-title-sm">Send Notification</div>
+          <form method="POST" action="/app?page=notify">
+            <input type="hidden" name="action" value="send_notification">
+            <div class="mb-3">
+              <label class="form-label">Audience</label>
+              <select class="form-select" name="type" required>
+                <option value="student">Students</option>
+                <option value="staff">Staff</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" name="message" rows="4" required placeholder="Write your announcement..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary-app w-100">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- STAFF / STUDENT NOTIFICATIONS FEED -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'staff_notifs' || pageVal === 'student_notifs') { %>
+    <div class="app-card">
+      <div class="card-title-sm">Notifications</div>
+      <% if (notifs && notifs.length > 0) { %>
+        <% notifs.forEach(function(n) { %>
+          <div class="notif-card">
+            <div class="bell-badge"><i class="fa-solid fa-bell"></i></div>
+            <div>
+              <p class="n-msg"><%= n.message %></p>
+              <p class="n-time"><%= new Date(n.created_at).toLocaleString() %></p>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <p class="text-muted text-center py-4 mb-0">No new notices.</p>
+      <% } %>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- VIEW ATTENDANCE (STAFF) / MY ATTENDANCE (STUDENT) -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'view_attendance' || pageVal === 'my_attendance') {
+       const isStaffView = pageVal === 'view_attendance';
+       const logsList = isStaffView ? (typeof logs !== 'undefined' ? logs : []) : (typeof my_att !== 'undefined' ? my_att : []);
+  %>
+    <div class="app-card">
+      <div class="card-title-sm"><%= isStaffView ? 'Attendance Logs' : 'My Attendance' %></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <% if (isStaffView) { %><th>Student</th><% } %>
+              <th>Subject</th><th>Date</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% logsList.forEach(function(rec) { %>
+              <tr>
+                <% if (isStaffView) { %><td><%= rec.student_id ? rec.student_id.full_name : '—' %></td><% } %>
+                <td><%= rec.subject_id ? rec.subject_id.name : '—' %></td>
+                <td><%= rec.date %></td>
+                <td><span class="status-pill <%= rec.status === 'Present' ? 'status-present' : 'status-absent' %>"><%= rec.status %></span></td>
+              </tr>
+            <% }); %>
+            <% if (logsList.length === 0) { %><tr><td colspan="<%= isStaffView ? 4 : 3 %>" class="text-center text-muted py-4">No attendance records found.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  <!-- =========================================================== -->
+  <!-- EXAM RESULTS -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'exam_results') {
+       const scoresList = typeof scores !== 'undefined' ? scores : [];
+  %>
+    <% if (scoresList.length > 0) { %>
+      <div class="row g-3">
+        <% scoresList.forEach(function(sc) { %>
+          <div class="col-lg-3 col-md-4 col-6">
+            <div class="app-card result-card">
+              <div class="subj-name"><%= sc.subject_id ? sc.subject_id.name : 'Subject' %></div>
+              <p class="score-big"><%= sc.score %></p>
+              <div class="score-sub">out of 100</div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="alert alert-info" style="border-radius:14px;">No exam scores available yet.</div>
+    <% } %>
+
+  <!-- =========================================================== -->
+  <!-- FEEDBACK -->
+  <!-- =========================================================== -->
+  <% } else if (pageVal === 'feedback') { %>
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="app-card">
+          <div class="card-title-sm">Send Feedback</div>
+          <form method="POST" action="/app?page=feedback">
+            <input type="hidden" name="action" value="send_feedback">
+            <div class="mb-3">
+              <label class="form-label">Your Message</label>
+              <textarea class="form-control" name="message" rows="5" required placeholder="Tell us what you think..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary-app w-100">Submit Feedback</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  <% } %>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
